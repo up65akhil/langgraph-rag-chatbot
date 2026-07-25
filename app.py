@@ -23,7 +23,8 @@ embeddings = HuggingFaceEmbeddings(
 )
 vectorstore = PineconeVectorStore(
     index_name=os.getenv("PINECONE_INDEX_NAME"),
-    embedding=embeddings
+    embedding=embeddings,
+    pinecone_api_key=st.secrets["PINECONE_API_KEY"]
 )
 
 
