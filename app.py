@@ -9,8 +9,8 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from langchain_core.messages import HumanMessage
 
-
 load_dotenv()
+
 class RAGState(TypedDict):
     question: str
     context: List[str]
@@ -21,15 +21,19 @@ embeddings = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
     model_kwargs={'device': 'cpu'}
 )
+
 vectorstore = PineconeVectorStore(
-    index_name=os.getenv("PINECONE_INDEX_NAME"),
+    index_name=st.secrets["PINECONE_INDEX_NAME"],
     embedding=embeddings,
     pinecone_api_key=st.secrets["PINECONE_API_KEY"]
 )
 
-
 retriever = vectorstore.as_retriever(search_kwargs={"k": 8})
-llm = ChatGroq(model_name="llama-3.1-8b-instant", temperature=0)
+llm = ChatGroq(
+    model_name="llama-3.1-8b-instant", 
+    temperature=0,
+    api_key=st.secrets["GROQ_API_KEY"]
+)
 
 def retrieve_node(state: RAGState):
     """Retrieves relevant documents from Pinecone."""
@@ -72,7 +76,6 @@ def generate_node(state: RAGState):
         score = 0
         
     return {"answer": answer, "confidence_score": score}
-
 workflow = StateGraph(RAGState)
 workflow.add_node("retrieve", retrieve_node)
 workflow.add_node("generate", generate_node)
